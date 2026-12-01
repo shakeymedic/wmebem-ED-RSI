@@ -700,7 +700,7 @@
                 if(d.roles.length) h += `<strong>Team:</strong> ${d.roles.join(', ')}.<br>`;
                 
                 // Prep
-                h += `<br><strong>Preparation (Checklist Complete):</strong><br>`;
+                h += `<br><strong>Preparation:</strong><br>`;
                 
                 if(d.prep.factors.length > 0) {
                     h += `- Airway Assessment (Positives): ${d.prep.factors.join(', ')}. `;
@@ -716,7 +716,7 @@
                 if(d.prep.fluids) opt.push('Optimised (Fluids)');
                 if(opt.length) h += `- Optimisation: ${opt.join(', ')}.<br>`;
                 
-                if(d.prep.briefComplete) h += `- <strong>Final Team Brief Completed.</strong> Failed airway plan communicated.<br>`;
+                if(d.prep.briefComplete) h += `- <strong>Final Team Brief Completed.</strong>${d.prep.briefPlan ? ' Failed airway plan communicated.' : ''}<br>`;
 
                 // Drugs / Access
                 h += `- Access & Monitoring: ${d.drugs.iv ? '2x IV/IO confirmed' : 'Access unchecked'}, ${d.drugs.obs ? 'Full monitoring attached' : 'Monitoring unchecked'}.<br>`;
@@ -756,7 +756,7 @@
                         if(document.getElementById('das_opt_video').checked) aOpts.push('Video Laryngoscopy');
                         if(document.getElementById('das_opt_elm').checked) aOpts.push('ELM/Cricoid Off');
                         if(document.getElementById('das_opt_bougie').checked) aOpts.push('Bougie');
-                        h += `Attempts exhausted. Optimisation: ${aOpts.join(', ')}.<br>`;
+                        h += `Failed intubation declared.${aOpts.length ? ` Optimisation: ${aOpts.join(', ')}.` : ''}<br>`;
                     }
 
                     // Plan B details
@@ -764,20 +764,24 @@
                         const sadDev = document.getElementById('das_sad_type').value || 'SAD';
                         const sadSize = document.getElementById('das_sad_size').value || '?';
                         h += `<strong>PLAN B FAILED (SAD Rescue):</strong> Device: ${sadDev} (Size ${sadSize}). Ventilation attempt failed.<br>`;
-                    } else if (document.getElementById('plan_a_failed_confirm').checked) {
-                        // Plan A failed but B didn't fail (meaning B succeeded)
+                    } else if (document.getElementById('plan_a_failed_confirm').checked && document.getElementById('das_sad_conf').checked) {
+                        // Plan A failed and SAD ventilation was confirmed
                         const sadDev = document.getElementById('das_sad_type').value || 'SAD';
                         h += `<strong>PLAN B SUCCESS:</strong> Rescue oxygenation established with ${sadDev}.<br>`;
                     }
 
                     // Plan C details
                     if(document.getElementById('plan_c_failed_confirm').checked) {
-                        h += `<strong>PLAN C FAILED (Facemask):</strong> 2-person technique failed. <strong>CICO DECLARED.</strong><br>`;
+                        h += `<strong>PLAN C FAILED (Facemask):</strong> ${document.getElementById('das_c_2person').checked ? '2-person technique failed. ' : ''}<strong>CICO DECLARED.</strong><br>`;
                     }
 
                     // Plan D details
                     if(document.getElementById('box_plan_d') && !document.getElementById('box_plan_d').classList.contains('hidden')) {
-                        h += `<strong>PLAN D (eFONA) INITIATED:</strong> Scalpel/Bougie/Tube technique.<br>`;
+                        let dSteps = [];
+                        if(document.getElementById('das_d_neck').checked) dSteps.push('Neck extended');
+                        if(document.getElementById('das_d_inc').checked) dSteps.push('Incision and bougie inserted');
+                        if(document.getElementById('das_d_tube').checked) dSteps.push('Tube railroaded');
+                        h += `<strong>PLAN D (eFONA) INITIATED:</strong> ${dSteps.length ? dSteps.join(', ') + '.' : 'Steps not recorded.'}<br>`;
                         if(document.getElementById('das_d_conf').checked) h += `<strong>SUCCESS:</strong> Tracheal ventilation confirmed via FONA.<br>`;
                     }
                     
