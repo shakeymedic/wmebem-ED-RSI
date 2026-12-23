@@ -84,6 +84,21 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style id="a11y-fixes">
+/* Accessibility: text contrast of at least 4.5:1 (WCAG 2.2 AA 1.4.3) */
+html .text-slate-400,html .text-slate-500,html .text-gray-400,html .text-gray-500{color:#475569}
+html [class*="bg-slate-7"] .text-slate-400,html [class*="bg-slate-8"] .text-slate-400,html [class*="bg-slate-9"] .text-slate-400,html [class*="bg-slate-7"] .text-slate-500,html [class*="bg-slate-8"] .text-slate-500,html [class*="bg-slate-9"] .text-slate-500,html [class*="bg-gray-7"] .text-gray-400,html [class*="bg-gray-8"] .text-gray-400,html [class*="bg-gray-9"] .text-gray-400,html [class*="bg-gray-8"] .text-gray-500,html [class*="bg-gray-9"] .text-gray-500{color:#cbd5e1}
+html .text-green-600{color:#15803d}
+html .peer:checked~.peer-checked\:bg-green-500,html .peer:checked~.peer-checked\:bg-green-600{background-color:#15803d}
+html .peer:checked~.peer-checked\:bg-red-500{background-color:#dc2626}
+html .peer:checked~.peer-checked\:bg-orange-500{background-color:#c2410c}
+html .peer:checked~.peer-checked\:bg-sky-600{background-color:#0369a1}
+html .peer:checked~.peer-checked\:bg-slate-500{background-color:#475569}
+html .peer:checked~.peer-checked\:bg-yellow-500,html .peer:checked~.peer-checked\:bg-amber-500{color:#0f172a}
+html .text-orange-600{color:#c2410c}
+html .text-yellow-600{color:#a16207}
+html #conf_vis,html #conf_etco2,html #conf_ausc{width:1.5rem;height:1.5rem}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 antialiased pb-10">
 
@@ -146,7 +161,7 @@
                          </div>
                          <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Status</label>
-                            <select id="consultant_status" class="w-full px-3 py-2 border border-slate-300 rounded text-sm bg-white">
+                            <select id="consultant_status" aria-label="Consultant status" class="w-full px-3 py-2 border border-slate-300 rounded text-sm bg-white">
                                 <option value="Present">Present in Room</option>
                                 <option value="Aware">Aware / Fast Bleep</option>
                             </select>
@@ -317,7 +332,7 @@
                         <div class="space-y-4">
                             <div>
                                 <span class="text-xs font-black text-slate-600 uppercase block mb-2">Device Used</span>
-                                <select id="device_type" class="w-full px-3 py-2 border border-slate-300 rounded text-sm font-bold bg-white">
+                                <select id="device_type" aria-label="Device used" class="w-full px-3 py-2 border border-slate-300 rounded text-sm font-bold bg-white">
                                     <option value="Direct Laryngoscopy (Mac)">Direct Laryngoscopy (Mac)</option>
                                     <option value="Video - Standard Geometry">Video - Standard Geometry</option>
                                     <option value="Video - Hyperangulated">Video - Hyperangulated</option>
@@ -444,11 +459,11 @@
 
                 <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-400">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-                         <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Vent Mode</label><input type="text" id="vent_mode" class="w-full px-2 py-1 border border-slate-300 rounded text-sm" value="IPPV"></div>
+                         <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Vent Mode</label><input type="text" id="vent_mode" aria-label="Ventilator mode" class="w-full px-2 py-1 border border-slate-300 rounded text-sm" value="IPPV"></div>
                          <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">TV (6-8 ml/kg predicted body weight)</label><input type="text" id="vent_tv" class="w-full px-2 py-1 border border-slate-300 rounded text-sm" placeholder="ml"></div>
-                         <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">RR</label><input type="text" id="vent_rr" class="w-full px-2 py-1 border border-slate-300 rounded text-sm" value="15"></div>
-                         <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">PEEP</label><input type="text" id="vent_peep" class="w-full px-2 py-1 border border-slate-300 rounded text-sm" value="5"></div>
-                         <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">FiO2</label><input type="text" id="vent_fio2" class="w-full px-2 py-1 border border-slate-300 rounded text-sm" value="1.0"></div>
+                         <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">RR</label><input type="text" id="vent_rr" aria-label="Ventilator respiratory rate" class="w-full px-2 py-1 border border-slate-300 rounded text-sm" value="15"></div>
+                         <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">PEEP</label><input type="text" id="vent_peep" aria-label="Ventilator PEEP" class="w-full px-2 py-1 border border-slate-300 rounded text-sm" value="5"></div>
+                         <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">FiO2</label><input type="text" id="vent_fio2" aria-label="Ventilator FiO2" class="w-full px-2 py-1 border border-slate-300 rounded text-sm" value="1.0"></div>
                     </div>
                     
                     <div>
