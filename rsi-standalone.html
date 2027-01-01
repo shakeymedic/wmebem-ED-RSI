@@ -123,8 +123,8 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Weight (kg)</label>
-                            <input type="number" id="weight" class="w-full text-xl font-mono font-black px-3 py-2 border border-slate-400 rounded focus:ring-blue-500" placeholder="Required for calcs">
-                            <p class="text-[10px] text-slate-500 mt-1">Updates drug calculations below.</p>
+                            <input type="number" id="weight" class="w-full text-xl font-mono font-black px-3 py-2 border border-slate-400 rounded focus:ring-blue-500" placeholder="kg">
+                            <p class="text-[10px] text-slate-500 mt-1">For the note only. Doses below are per kg: work out and check the total yourself.</p>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Indication</label>
@@ -272,14 +272,14 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div class="bg-white p-2 rounded border border-yellow-300">
-                                <span class="block text-[10px] text-slate-500 font-bold uppercase" id="lbl_agent">Ketamine (2mg/kg)</span>
-                                <span id="calc_agent" class="text-lg font-black text-slate-900">- mg</span>
-                                <span id="vol_agent" class="text-xs text-slate-500 block">(- ml)</span>
+                                <span class="block text-[10px] text-slate-500 font-bold uppercase" id="lbl_agent">Ketamine</span>
+                                <span id="calc_agent" class="text-lg font-black text-slate-900">2 mg/kg</span>
+                                <span id="vol_agent" class="text-xs text-slate-500 block">(0.2 ml/kg of 10 mg/ml)</span>
                             </div>
                             <div class="bg-white p-2 rounded border border-yellow-300">
-                                <span class="block text-[10px] text-slate-500 font-bold uppercase">Rocuronium (1.2mg/kg)</span>
-                                <span id="calc_roc" class="text-lg font-black text-slate-900">- mg</span>
-                                <span id="vol_roc" class="text-xs text-slate-500 block">(- ml @ 10mg/ml)</span>
+                                <span class="block text-[10px] text-slate-500 font-bold uppercase">Rocuronium</span>
+                                <span id="calc_roc" class="text-lg font-black text-slate-900">1.2 mg/kg</span>
+                                <span id="vol_roc" class="text-xs text-slate-500 block">(0.12 ml/kg of 10 mg/ml)</span>
                             </div>
                             <div class="bg-white p-2 rounded border border-yellow-300">
                                 <span class="block text-[10px] text-slate-500 font-bold uppercase">Metaraminol</span>
@@ -644,53 +644,27 @@
             }
 
             function updateCalc(w) {
-                const kg = parseFloat(w);
+                // Educational aid: doses are shown per kg only. The tool does not work out a
+                // total dose for the patient (a patient-specific dose calculation is likely to
+                // make software a medical device under MHRA guidance). The weight stays for the note.
                 const agent = rsiData.drugs.agent;
-                
-                // Update Label
                 const lblAgent = document.getElementById('lbl_agent');
                 const calcAgent = document.getElementById('calc_agent');
                 const volAgent = document.getElementById('vol_agent');
-
                 if (agent === 'Ketamine') {
-                    lblAgent.innerText = 'Ketamine (2mg/kg)';
+                    lblAgent.innerText = 'Ketamine';
+                    calcAgent.innerText = '2 mg/kg';
+                    volAgent.innerText = '(0.2 ml/kg of 10 mg/ml)';
                 } else {
-                    lblAgent.innerText = 'Propofol (1.5mg/kg)';
+                    lblAgent.innerText = 'Propofol';
+                    calcAgent.innerText = '1.5 mg/kg';
+                    volAgent.innerText = '(0.15 ml/kg of 10 mg/ml)';
                 }
-
-                if(!isNaN(kg) && kg > 0) {
-                    // Agent Calc
-                    let dose, vol, conc;
-                    if (agent === 'Ketamine') {
-                        dose = Math.round(kg * 2);
-                        conc = 10;
-                        vol = (dose / conc).toFixed(1);
-                        volAgent.innerText = `(${vol} ml @ 10mg/ml)`;
-                    } else {
-                        // Propofol ~1.5mg/kg usually 10mg/ml
-                        dose = Math.round(kg * 1.5);
-                        conc = 10;
-                        vol = (dose / conc).toFixed(1);
-                        volAgent.innerText = `(${vol} ml @ 10mg/ml)`;
-                    }
-                    calcAgent.innerText = `${dose} mg`;
-
-                    // Rocuronium 1.2mg/kg (10mg/ml)
-                    const rocDose = Math.round(kg * 1.2);
-                    const rocVol = (rocDose / 10).toFixed(1);
-                    document.getElementById('calc_roc').innerText = `${rocDose} mg`;
-                    document.getElementById('vol_roc').innerText = `(${rocVol} ml @ 10mg/ml)`;
-
-                    // TV
-                    // Tidal volume is based on predicted (ideal) body weight, not actual weight,
-                    // so it is no longer pre-calculated from the weight entered here.
-                    document.getElementById('vent_tv').placeholder = 'ml (by predicted body weight)';
-                } else {
-                    calcAgent.innerText = `- mg`;
-                    volAgent.innerText = `(- ml)`;
-                    document.getElementById('calc_roc').innerText = `- mg`;
-                    document.getElementById('vol_roc').innerText = `(- ml)`;
-                }
+                document.getElementById('calc_roc').innerText = '1.2 mg/kg';
+                document.getElementById('vol_roc').innerText = '(0.12 ml/kg of 10 mg/ml)';
+                // Tidal volume is based on predicted (ideal) body weight, not actual weight,
+                // so it is not pre-calculated from the weight entered here.
+                document.getElementById('vent_tv').placeholder = 'ml (by predicted body weight)';
             }
 
             // --- NOTE GENERATOR ---
