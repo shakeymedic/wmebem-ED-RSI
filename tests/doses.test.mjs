@@ -1,7 +1,8 @@
-// Checks the drug doses the RSI checklist works out from the weight entered, on the website
-// (index.html) and the SharePoint copy (rsi-standalone.html). Doses are the ones on the
-// tool's own labels: ketamine 2 mg/kg or propofol 1.5 mg/kg, rocuronium 1.2 mg/kg, all
-// drawn up at 10 mg/ml.
+// The RSI checklist shows drug doses per kg only, on the website (index.html) and the
+// SharePoint copy (rsi-standalone.html). It must not work out a total dose from the weight
+// entered (a patient-specific dose calculation is likely to make software a medical device
+// under MHRA guidance v1.10g). Doses: ketamine 2 mg/kg or propofol 1.5 mg/kg,
+// rocuronium 1.2 mg/kg, all drawn up at 10 mg/ml.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage, closeBrowser, set, text } from './helpers.mjs';
@@ -9,47 +10,42 @@ import { openPage, closeBrowser, set, text } from './helpers.mjs';
 after(closeBrowser);
 
 for (const file of ['index.html', 'rsi-standalone.html']) {
-    test(`${file}: loads with no script errors and no doses until a weight is entered`, async () => {
+    test(`${file}: loads with no script errors and shows per-kg doses`, async () => {
         const p = await openPage(file);
         assert.deepEqual(p.errors, []);
-        assert.equal(await text(p, '#calc_agent'), '- mg');
-        assert.equal(await text(p, '#calc_roc'), '- mg');
+        assert.equal(await text(p, '#calc_agent'), '2 mg/kg');
+        assert.equal(await text(p, '#vol_agent'), '(0.2 ml/kg of 10 mg/ml)');
+        assert.equal(await text(p, '#calc_roc'), '1.2 mg/kg');
+        assert.equal(await text(p, '#vol_roc'), '(0.12 ml/kg of 10 mg/ml)');
     });
 
-    test(`${file}: ketamine 2 mg/kg and rocuronium 1.2 mg/kg for 80 kg`, async () => {
+    test(`${file}: entering a weight does not work out a total dose`, async () => {
         const p = await openPage(file);
         await set(p, '#weight', 80);
-        assert.equal(await text(p, '#calc_agent'), '160 mg');
-        assert.equal(await text(p, '#vol_agent'), '(16.0 ml @ 10mg/ml)');
-        assert.equal(await text(p, '#calc_roc'), '96 mg');
-        assert.equal(await text(p, '#vol_roc'), '(9.6 ml @ 10mg/ml)');
+        assert.equal(await text(p, '#calc_agent'), '2 mg/kg');
+        assert.equal(await text(p, '#calc_roc'), '1.2 mg/kg');
+        const body = await p.textContent('body');
+        assert.doesNotMatch(body, /\b160 ?mg\b/);
+        assert.doesNotMatch(body, /\b96 ?mg\b/);
     });
 
-    test(`${file}: switching to propofol gives 1.5 mg/kg and keeps rocuronium`, async () => {
+    test(`${file}: switching to propofol shows 1.5 mg/kg and keeps rocuronium`, async () => {
         const p = await openPage(file);
         await set(p, '#weight', 70);
         await set(p, 'input[name="induction_agent"][value="Propofol"]', true);
-        assert.match(await text(p, '#lbl_agent'), /Propofol \(1\.5mg\/kg\)/i);
-        assert.equal(await text(p, '#calc_agent'), '105 mg');
-        assert.equal(await text(p, '#vol_agent'), '(10.5 ml @ 10mg/ml)');
-        assert.equal(await text(p, '#calc_roc'), '84 mg');
+        assert.match(await text(p, '#lbl_agent'), /Propofol/i);
+        assert.equal(await text(p, '#calc_agent'), '1.5 mg/kg');
+        assert.equal(await text(p, '#vol_agent'), '(0.15 ml/kg of 10 mg/ml)');
+        assert.equal(await text(p, '#calc_roc'), '1.2 mg/kg');
         await set(p, 'input[name="induction_agent"][value="Ketamine"]', true);
-        assert.equal(await text(p, '#calc_agent'), '140 mg');
+        assert.equal(await text(p, '#calc_agent'), '2 mg/kg');
     });
 
-    test(`${file}: doses round to the nearest mg`, async () => {
-        const p = await openPage(file);
-        await set(p, '#weight', 63.4);
-        assert.equal(await text(p, '#calc_agent'), '127 mg'); // 126.8
-        assert.equal(await text(p, '#calc_roc'), '76 mg'); // 76.08
-    });
-
-    test(`${file}: clearing the weight clears the doses`, async () => {
+    test(`${file}: the weight is still recorded in the note`, async () => {
         const p = await openPage(file);
         await set(p, '#weight', 80);
-        await set(p, '#weight', '');
-        assert.equal(await text(p, '#calc_agent'), '- mg');
-        assert.equal(await text(p, '#calc_roc'), '- mg');
+        const body = await p.textContent('body');
+        assert.match(body, /Patient Weight: 80 kg/);
     });
 
     test(`${file}: tidal volume is not worked out from actual weight`, async () => {
